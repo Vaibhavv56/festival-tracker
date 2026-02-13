@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minecraft-Style Dino Run for Vedika 💚</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Quicksand:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #87ceeb;
+        --ground: #5c913b;
+        --dirt: #8b5a2b;
+        --ui-bg: rgba(10, 10, 10, 0.8);
+        --accent: #ff4f9a;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(#9be3ff 0%, #87ceeb 55%, #6ec7ff 100%);
+        font-family: "Quicksand", system-ui, -apple-system, BlinkMacSystemFont, "Poppins", "Segoe UI", sans-serif;
+        color: #fff;
+        overflow: hidden;
+      }
+
+      .wrapper {
+        width: 100%;
+        max-width: 720px;
+        padding: 16px;
+      }
+
+      .game-card {
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 22px;
+        padding: 18px 16px 20px;
+        box-shadow:
+          0 20px 50px rgba(255, 105, 180, 0.45),
+          0 0 0 2px rgba(255, 255, 255, 0.9);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .game-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .game-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-family: "Baloo 2", system-ui, sans-serif;
+        color: #ff3366;
+      }
+
+      .game-title span:first-child {
+        font-size: 0.78rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #ff7ba8;
+      }
+
+      .game-title span:last-child {
+        font-size: 1.3rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .chip {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #ff8fbf;
+        border: 1px solid #ffe5f2;
+        white-space: nowrap;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(255, 105, 180, 0.6);
+      }
+
+      .game-container {
+        position: relative;
+        background: #6cb7e0;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 2px solid #ffe5f2;
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+          0 16px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: transparent;
+      }
+
+      .hud {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        pointer-events: none;
+        font-family: "Quicksand", system-ui, sans-serif;
+      }
+
+      .hud-box {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 4px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        color: #ff3366;
+        border: 1px solid #ffd2ea;
+      }
+
+      .hud-label {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.7rem;
+        opacity: 0.8;
+      }
+
+      .hud-value {
+        font-weight: 700;
+      }
+
+      .hint {
+        display: none;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .modal {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 18px;
+        padding: 18px 16px 16px;
+        max-width: 320px;
+        width: 90%;
+        box-shadow:
+          0 18px 40px rgba(255, 105, 180, 0.65),
+          0 0 0 2px rgba(255, 255, 255, 0.9);
+        text-align: center;
+        color: #3c1024;
+        font-family: "Quicksand", system-ui, sans-serif;
+      }
+
+      .modal h2 {
+        font-size: 1.1rem;
+        margin-bottom: 6px;
+        font-family: "Baloo 2", system-ui, sans-serif;
+        color: #ff3366;
+      }
+
+      .modal p {
+        font-size: 0.9rem;
+        margin-bottom: 14px;
+        color: #7a3350;
+      }
+
+      .modal-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border-radius: 999px;
+        border: none;
+        padding: 8px 18px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #ff4f9a, #ff7bd6);
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(255, 105, 180, 0.55);
+        font-family: "Baloo 2", system-ui, sans-serif;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 26px rgba(255, 105, 180, 0.7);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.9);
+        color: #ff3366;
+        border: 1px solid rgba(255, 153, 198, 0.8);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .modal-valentine {
+        max-width: 380px;
+        padding: 22px 18px 18px;
+      }
+
+      .mystery-box {
+        border-radius: 14px;
+        padding: 14px 12px 16px;
+        margin-bottom: 16px;
+        background: radial-gradient(circle at top, #ffebf8 0%, #ffb9de 40%, #ff8bc8 80%);
+        box-shadow:
+          0 0 0 2px rgba(255, 255, 255, 0.6),
+          0 14px 28px rgba(255, 105, 180, 0.75);
+        color: #3c1024;
+      }
+
+      .mystery-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        opacity: 0.8;
+        margin-bottom: 6px;
+      }
+
+      .valentine-question {
+        font-size: 1.35rem;
+        line-height: 1.3;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 10px;
+      }
+
+      .mystery-flowers {
+        font-size: 1.3rem;
+      }
+
+      .confetti-canvas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 25;
+      }
+      .modal-final {
+        max-width: 360px;
+        padding-top: 22px;
+      }
+
+      .final-flowers {
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+      }
+
+      @media (max-width: 480px) {
+        .game-card {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas class="confetti-canvas hidden"></canvas>
+
+    <div class="wrapper">
+      <div class="game-card">
+        <div class="game-header">
+          <div class="game-title">
+            <span>mini game</span>
+            <span>Minecraft-style Dino Run for Vedika</span>
+          </div>
+          <div class="chip">space / tap to jump</div>
+        </div>
+
+        <div class="game-container">
+          <canvas id="game" width="680" height="220"></canvas>
+          <div class="hud">
+            <div class="hud-box">
+              <span class="hud-label">score</span>
+              <span class="hud-value" id="score">0</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-label">status</span>
+              <span class="hud-value" id="status">running</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- First modal: another chance -->
+    <div class="modal-backdrop hidden" id="chance-modal">
+      <div class="modal">
+        <h2>Ouch! The cactus got you 🌵</h2>
+        <p>If you want another chance, press “Yes”.</p>
+        <div class="modal-buttons">
+          <button class="btn btn-primary" id="chance-yes">Yes</button>
+          <button class="btn btn-secondary" id="chance-no">No</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second modal: Valentine question -->
+    <div class="modal-backdrop hidden" id="valentine-modal">
+      <div class="modal modal-valentine">
+        <div class="mystery-box">
+          <div class="mystery-label">secret question unlocked</div>
+          <div class="valentine-question">WILL YOU BE MY VALENTINE, VEDIKA?</div>
+          <div class="mystery-flowers">🌸 🌹 💐 🌷 🌺</div>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-primary" id="valentine-yes">YES</button>
+          <button class="btn btn-secondary" id="valentine-no">NO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final popup after YES -->
+    <div class="modal-backdrop hidden" id="final-modal">
+      <div class="modal modal-final">
+        <div class="final-flowers">🌸 🌹 💐 🌷 🌺</div>
+        <h2>YAY! You said YES 💘</h2>
+        <p>
+          Extra life unlocked and heart officially stolen.<br />
+          Happy Valentine’s Day, Vedika! ✨
+        </p>
+        <div class="final-flowers">🌺 🌷 💐 🌹 🌸</div>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("score");
+      const statusEl = document.getElementById("status");
+
+      const chanceModal = document.getElementById("chance-modal");
+      const valentineModal = document.getElementById("valentine-modal");
+      const finalModal = document.getElementById("final-modal");
+      const chanceYes = document.getElementById("chance-yes");
+      const chanceNo = document.getElementById("chance-no");
+      const valentineYes = document.getElementById("valentine-yes");
+      const valentineNo = document.getElementById("valentine-no");
+      const confettiCanvas = document.querySelector(".confetti-canvas");
+
+      let isRunning = true;
+      let score = 0;
+      let lastTime = 0;
+      let dino;
+      let obstacle;
+      let groundY = canvas.height - 40;
+
+      function resetGame() {
+        dino = {
+          x: 80,
+          y: groundY - 32,
+          w: 32,
+          h: 32,
+          vy: 0,
+          onGround: true
+        };
+        obstacle = {
+          x: canvas.width + 40,
+          y: groundY - 26,
+          w: 24,
+          h: 26,
+          speed: 260
+        };
+        score = 0;
+        scoreEl.textContent = "0";
+        statusEl.textContent = "running";
+        isRunning = true;
+        lastTime = performance.now();
+        window.requestAnimationFrame(loop);
+      }
+
+      function drawGridBackground() {
+        ctx.fillStyle = "#6cb7e0";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Pixelated clouds
+        ctx.fillStyle = "#f5fbff";
+        const cloudBlocks = [
+          { x: 50, y: 30, w: 60, h: 14 },
+          { x: 80, y: 20, w: 40, h: 14 },
+          { x: 120, y: 30, w: 50, h: 14 },
+          { x: 260, y: 40, w: 70, h: 16 },
+          { x: 290, y: 30, w: 40, h: 16 },
+          { x: 420, y: 30, w: 60, h: 14 }
+        ];
+        cloudBlocks.forEach((b) => {
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+        });
+
+        // Ground
+        ctx.fillStyle = "#5c913b";
+        ctx.fillRect(0, groundY, canvas.width, 40);
+        ctx.fillStyle = "#8b5a2b";
+        ctx.fillRect(0, groundY + 24, canvas.width, 16);
+
+        // Grass pixels
+        ctx.fillStyle = "#79c74b";
+        for (let i = 0; i < canvas.width; i += 8) {
+          if (Math.random() > 0.5) ctx.fillRect(i, groundY - 4, 6, 4);
+        }
+      }
+
+      function drawDino() {
+        // Body (blocky)
+        ctx.fillStyle = "#3a9e3a";
+        ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
+
+        // Eye
+        ctx.fillStyle = "#000";
+        ctx.fillRect(dino.x + dino.w - 10, dino.y + 6, 4, 4);
+
+        // Belly
+        ctx.fillStyle = "#5ec45e";
+        ctx.fillRect(dino.x + 4, dino.y + 14, 18, 12);
+
+        // Legs
+        ctx.fillStyle = "#2b7a2b";
+        ctx.fillRect(dino.x + 3, dino.y + dino.h - 6, 8, 6);
+        ctx.fillRect(dino.x + 18, dino.y + dino.h - 6, 8, 6);
+
+        // Tail
+        ctx.fillStyle = "#3a9e3a";
+        ctx.fillRect(dino.x - 10, dino.y + 10, 10, 8);
+      }
+
+      function drawObstacle() {
+        // Blocky cactus
+        ctx.fillStyle = "#2f8f46";
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+        ctx.fillRect(obstacle.x - 6, obstacle.y + 6, 6, 12);
+        ctx.fillRect(obstacle.x + obstacle.w, obstacle.y + 2, 6, 12);
+
+        ctx.fillStyle = "#46b45c";
+        ctx.fillRect(obstacle.x + 4, obstacle.y + 4, obstacle.w - 8, obstacle.h - 12);
+      }
+
+      function jump() {
+        if (!isRunning) return;
+        if (dino.onGround) {
+          dino.vy = -400;
+          dino.onGround = false;
+        }
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          e.preventDefault();
+          jump();
+        }
+      });
+
+      canvas.addEventListener("pointerdown", () => {
+        jump();
+      });
+
+      function checkCollision() {
+        return !(
+          dino.x + dino.w < obstacle.x ||
+          dino.x > obstacle.x + obstacle.w ||
+          dino.y + dino.h < obstacle.y ||
+          dino.y > obstacle.y + obstacle.h
+        );
+      }
+
+      function loop(timestamp) {
+        if (!isRunning) return;
+        const dt = (timestamp - lastTime) / 1000;
+        lastTime = timestamp;
+
+        // Update score
+        score += dt * 10;
+        scoreEl.textContent = Math.floor(score);
+
+        // Physics
+        dino.vy += 980 * dt; // gravity
+        dino.y += dino.vy * dt;
+        if (dino.y + dino.h >= groundY) {
+          dino.y = groundY - dino.h;
+          dino.vy = 0;
+          dino.onGround = true;
+        }
+
+        // Obstacle movement
+        obstacle.x -= obstacle.speed * dt;
+        if (obstacle.x + obstacle.w < 0) {
+          obstacle.x = canvas.width + 40 + Math.random() * 80;
+          obstacle.speed += 8;
+        }
+
+        if (checkCollision()) {
+          isRunning = false;
+          statusEl.textContent = "hit";
+          showChanceModal();
+          return;
+        }
+
+        // Render
+        drawGridBackground();
+        drawDino();
+        drawObstacle();
+
+        requestAnimationFrame(loop);
+      }
+
+      // Modals logic
+      function showChanceModal() {
+        chanceModal.classList.remove("hidden");
+      }
+
+      function hideChanceModal() {
+        chanceModal.classList.add("hidden");
+      }
+
+      function showValentineModal() {
+        valentineModal.classList.remove("hidden");
+      }
+
+      function hideValentineModal() {
+        valentineModal.classList.add("hidden");
+      }
+
+      function showFinalModal() {
+        finalModal.classList.remove("hidden");
+      }
+
+      chanceYes.addEventListener("click", () => {
+        hideChanceModal();
+        showValentineModal();
+      });
+
+      chanceNo.addEventListener("click", () => {
+        hideChanceModal();
+        statusEl.textContent = "game over";
+      });
+
+      valentineNo.addEventListener("click", () => {
+        statusEl.textContent = "only YES is allowed 💘";
+      });
+
+      valentineYes.addEventListener("click", () => {
+        hideValentineModal();
+        launchConfetti();
+        showFinalModal();
+        isRunning = false;
+      });
+
+      // Confetti
+      function launchConfetti() {
+        confettiCanvas.classList.remove("hidden");
+        const ctx2 = confettiCanvas.getContext("2d");
+
+        let W = (confettiCanvas.width = window.innerWidth);
+        let H = (confettiCanvas.height = window.innerHeight);
+
+        window.addEventListener("resize", () => {
+          W = confettiCanvas.width = window.innerWidth;
+          H = confettiCanvas.height = window.innerHeight;
+        });
+
+        const colors = ["#ff4f9a", "#ff7bd6", "#ffd3f4", "#ffe066", "#9bff9f"];
+
+        const confettiCount = 200;
+        const confettis = [];
+
+        for (let i = 0; i < confettiCount; i++) {
+          confettis.push({
+            x: Math.random() * W,
+            y: Math.random() * H - H,
+            r: 4 + Math.random() * 6,
+            d: Math.random() * confettiCount,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            tilt: Math.random() * 10 - 10,
+            tiltAngleIncremental: 0.07 * Math.random() + 0.05,
+            tiltAngle: 0
+          });
+        }
+
+        let animationFrameId;
+        let frames = 0;
+
+        function draw() {
+          ctx2.clearRect(0, 0, W, H);
+          confettis.forEach((c) => {
+            ctx2.beginPath();
+            ctx2.lineWidth = c.r;
+            ctx2.strokeStyle = c.color;
+            const x = c.x + c.tilt;
+            ctx2.moveTo(x + c.r / 2, c.y);
+            ctx2.lineTo(x, c.y + c.tilt + c.r / 2);
+            ctx2.stroke();
+          });
+          update();
+          animationFrameId = requestAnimationFrame(draw);
+          frames++;
+          if (frames > 360) {
+            cancelAnimationFrame(animationFrameId);
+            ctx2.clearRect(0, 0, W, H);
+            confettiCanvas.classList.add("hidden");
+          }
+        }
+
+        function update() {
+          confettis.forEach((c, i) => {
+            c.tiltAngle += c.tiltAngleIncremental;
+            c.y += (Math.cos(c.d) + 3 + c.r / 2) * 0.7;
+            c.x += Math.sin(frames / 40);
+            c.tilt = Math.sin(c.tiltAngle - i / 3) * 15;
+
+            if (c.y > H) {
+              c.y = -10;
+              c.x = Math.random() * W;
+            }
+          });
+        }
+
+        draw();
+      }
+
+      // Start game
+      resetGame();
+    </script>
+  </body>
+</html>
+
